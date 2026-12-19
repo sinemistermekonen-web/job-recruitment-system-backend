@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -9,6 +10,8 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
+
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 import { JobListingsService } from './job-listings.service';
 import { CreateJobDto } from './create-job.dto';
@@ -23,24 +26,30 @@ import { UserRole } from '../common/enums/user.role.enum';
 export class JobListingsController {
   constructor(private jobListingsService: JobListingsService) {}
 
+  // Public: anyone can view all jobs
   @Get()
   findAll() {
     return this.jobListingsService.findAll();
   }
 
+  // Public: anyone can view one job
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.jobListingsService.findOne(id);
   }
 
+  // Employer only: create a job
   @Post()
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.EMPLOYER)
-  create(@Body() dto: CreateJobDto, @Request() req: any ) {
+  create(@Body() dto: CreateJobDto, @Request() req: any) {
     return this.jobListingsService.create(dto, req.user.userId);
   }
 
+  // Employer or admin: update a job
   @Patch(':id')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.EMPLOYER, UserRole.ADMIN)
   update(
@@ -56,7 +65,9 @@ export class JobListingsController {
     );
   }
 
+  // Employer or admin: delete a job
   @Delete(':id')
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.EMPLOYER, UserRole.ADMIN)
   remove(@Param('id') id: string, @Request() req: any) {

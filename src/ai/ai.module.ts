@@ -5,9 +5,8 @@ import { AiController } from './ai.controller';
 import { JobListingsModule } from '../job-listings/job-listings.module';
 import { UploadsModule } from '../uploads/uploads.module';
 
-
 @Module({
-  imports: [JobListingsModule,uploadsModule],
+  imports: [JobListingsModule, UploadsModule],
   providers: [AiService],
   controllers: [AiController],
 })

@@ -1,4 +1,13 @@
-import { Body, Controller, Post, Get, UseGuards ,Request} from '@nestjs/common';
+
+import {
+  Body,
+  Controller,
+  Post,
+  Get,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 import { AuthService } from './auth.service';
 import { RegisterDto } from './register.dto';
@@ -21,18 +30,21 @@ export class AuthController {
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
- @Get('profile')
-@UseGuards(JwtAuthGuard)
-getProfile(@Request() req: any ) {
-  return req.user;
-}
 
-@Get('employer-area')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(UserRole.EMPLOYER)
-getEmployerArea() {
-  return {
-    message: 'Welcome to the employer area',
-  };
-}
+  @Get('profile')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  getProfile(@Request() req: any) {
+    return req.user;
+  }
+
+  @Get('employer-area')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.EMPLOYER)
+  getEmployerArea() {
+    return {
+      message: 'Welcome to the employer area',
+    };
+  }
 }
