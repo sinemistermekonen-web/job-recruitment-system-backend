@@ -1,4 +1,4 @@
-
+import { ApiBearerAuth ,ApiBody} from '@nestjs/swagger';
 import {
   Controller,
   Post,
@@ -14,6 +14,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../common/enums/user.role.enum';
 
+@ApiBearerAuth()
 @Controller('ai')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class AiController {
@@ -21,6 +22,23 @@ export class AiController {
 
   @Post('analyze-cv')
   @Roles(UserRole.APPLICANT)
+  @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      filename: {
+        type: 'string',
+        example: 'your-uploaded-cv.pdf',
+      },
+      jobId: {
+        type: 'string',
+        example: 'your-job-id',
+      },
+    },
+    required: ['filename', 'jobId'],
+  },
+})
+
   analyzeCv(
     @Body('filename') filename: string,
     @Body('jobId') jobId: string,

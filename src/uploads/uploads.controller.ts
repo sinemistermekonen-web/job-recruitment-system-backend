@@ -1,4 +1,4 @@
-
+import { ApiBearerAuth , ApiConsumes, ApiBody } from '@nestjs/swagger';
 import {
   Controller,
   Post,
@@ -15,6 +15,8 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../common/enums/user.role.enum';
 
+
+@ApiBearerAuth()
 @Controller('uploads')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UploadsController {
@@ -22,6 +24,19 @@ export class UploadsController {
 
   @Post('cv')
   @Roles(UserRole.APPLICANT)
+  @ApiConsumes('multipart/form-data')
+@ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      cv: {
+        type: 'string',
+        format: 'binary',
+      },
+    },
+    required: ['cv'],
+  },
+})
   @UseInterceptors(
     FileInterceptor('cv', {
       limits: {

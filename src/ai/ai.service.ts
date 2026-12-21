@@ -136,10 +136,12 @@ ${cvText}
         cvFilename: filename,
         analysis,
       };
-    } catch {
-      throw new InternalServerErrorException(
-        'CV analysis failed. Please try again.',
-      );
-    }
+   } catch (error) {
+  console.error('AI CV analysis error:', error);
+
+  throw new InternalServerErrorException(
+    'CV analysis failed. Please check the server logs.',
+  );
+}
   }
 }

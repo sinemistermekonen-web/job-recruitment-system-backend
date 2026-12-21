@@ -1,3 +1,5 @@
+import { ApiBearerAuth } from '@nestjs/swagger';
+
 import {
   Body,
   Controller,
@@ -18,6 +20,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../common/enums/user.role.enum';
 
+@ApiBearerAuth()
 @Controller('applications')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ApplicationsController {
@@ -26,6 +29,7 @@ export class ApplicationsController {
   ) {}
 
   // Applicant submits an application
+  @ApiBearerAuth()
   @Post()
   @Roles(UserRole.APPLICANT)
   create(@Body() dto: CreateApplicationDto, @Request() req:any) {
@@ -33,6 +37,7 @@ export class ApplicationsController {
   }
 
   // Applicant views their own applications
+  @ApiBearerAuth()
   @Get('my-applications')
   @Roles(UserRole.APPLICANT)
   findMyApplications(@Request() req:any) {
@@ -42,6 +47,7 @@ export class ApplicationsController {
   }
 
   // Employer or admin views applications for a job
+  @ApiBearerAuth()
   @Get('job/:jobId')
   @Roles(UserRole.EMPLOYER, UserRole.ADMIN)
   findByJob(@Param('jobId') jobId: string, @Request() req:any) {
